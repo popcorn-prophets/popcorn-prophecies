@@ -1,0 +1,4 @@
+# Our status for each event, by event ID (shown on the site).
+# Use interested, registered, submitted, skipped, or a result such as Champion.
+#
+# devpost-12345: interested

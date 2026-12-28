@@ -1,0 +1,58 @@
+# Everything specific to our team. Fork and edit this file to use it for another team.
+
+team:
+  members: [andrianllmm, dejely, Romyr05] # GitHub usernames allowed to submit events
+  # Which audiences include us: anyone, college, high_school, professionals
+  audiences: [anyone, college]
+  min_age: 18 # age of our youngest member
+
+location:
+  timezone: Asia/Manila
+  # Place names that count as nearby, and as elsewhere in the country
+  local: [Iloilo, Miagao, Miag-ao]
+  domestic:
+    - Philippines
+    - Manila
+    - Quezon City
+    - Makati
+    - Taguig
+    - BGC
+    - Pasay
+    - Pasig
+    - Los Baños
+    - Baguio
+    - Cebu
+    - Bacolod
+    - Dumaguete
+    - Tacloban
+    - Davao
+    - Cagayan de Oro
+    - Iligan
+  travel: allow # allow (see scoring) or exclude
+
+# Exam weeks. Events of 7 days or less that overlap are excluded.
+# - { name: Finals, start: 2027-05-24, end: 2027-05-30 }
+unavailable: []
+
+# Matched against event titles and topics
+topics:
+  prefer: []
+  avoid: []
+
+scoring:
+  local: 40
+  online: 20
+  domestic: 10
+  abroad: -30
+  travel_funded: 20
+  preferred_topic: 20
+  avoided_topic: -30
+  prize: 10
+  submitted: 20 # suggested by a teammate
+  alert_threshold: 40 # alert right away at this score; the rest go to the weekly digest
+
+reminder_days: [7, 1]
+
+site:
+  url: https://popcorn-prophets.github.io/popcorn-prophecies
+  repo: popcorn-prophets/popcorn-prophecies
