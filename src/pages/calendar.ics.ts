@@ -25,12 +25,7 @@ function toEntries({ event }: ViewItem, host: string): Entry[] {
 export const GET: APIRoute = () => {
   const { config, items } = loadView();
   const host = new URL(config.site.url).hostname;
-  const wanted = items.filter(({ result, status }) =>
-    status
-      ? status !== "skipped"
-      : !result.excluded.length &&
-        result.score >= config.scoring.alert_threshold,
-  );
+  const wanted = items.filter(({ picked }) => picked);
   return new Response(
     toCalendar(
       "Popcorn Prophecies",
