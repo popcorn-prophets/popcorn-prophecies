@@ -4,13 +4,18 @@ import EventItem from "../components/EventItem.astro";
 import { loadView } from "../lib/view.ts";
 import "../styles/site.css";
 
-const { config, today, items } = loadView();
+const { config, today, items, yearly } = loadView();
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const repo = `https://github.com/${config.site.repo}`;
 const suggest = `${repo}/issues/new?template=event.yml`;
 const statuses = [
   ...new Set(["interested", ...items.flatMap(({ status }) => status ?? [])]),
 ].sort();
+const monthName = (month: number) =>
+  new Date(Date.UTC(2000, month - 1)).toLocaleDateString("en-US", {
+    month: "long",
+    timeZone: "UTC",
+  });
 const picks = items.filter(({ picked }) => picked);
 const rest = items.filter(({ picked }) => !picked);
 
@@ -163,8 +168,27 @@ const chips = [
             class="empty"
             hidden={picks.some(({ hidden }) => !hidden)}
           >
-            No strong matches right now. If you've heard of one,
+            No strong matches right now. If you've heard of one,{" "}
             <a href={suggest}>suggest it</a>.
+          </p>
+        </section>
+        <section id="yearly">
+          <h2>Back every year</h2>
+          <ul>
+            {yearly.map(({ name, url, opens, note }) => (
+              <li>
+                <h3>{url ? <a href={url}>{name}</a> : name}</h3>
+                <p>
+                  {opens.length
+                    ? `Registration usually opens in ${opens.map(monthName).join(" or ")}`
+                    : "Registration month unknown"}
+                </p>
+                {note && <p>{note}</p>}
+              </li>
+            ))}
+          </ul>
+          <p class="edit">
+            <a href={`${repo}/edit/main/data/watchlist.yml`}>Edit this list</a>
           </p>
         </section>
         <section id="rest">

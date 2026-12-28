@@ -114,6 +114,7 @@ function update() {
   find("#no-picks").hidden = picks > 0;
   find("#picks").hidden = !picks && active.length > 0;
   find("#rest").hidden = shown.length === picks;
+  find("#yearly").hidden = active.length > 0;
   find("#no-results").hidden = shown.length > 0;
   for (const chip of chips) {
     const pressed = get(chip.dataset.name!) === chip.dataset.value;

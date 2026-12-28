@@ -302,7 +302,7 @@ section h2 {
 #rest {
   margin-top: 3rem;
 }
-#picks[hidden] + #rest {
+#picks[hidden] ~ #rest {
   margin-top: 1.5rem;
 }
 .empty {
@@ -472,6 +472,26 @@ code {
 .rows .excluded,
 .rows details {
   grid-column: 1 / -1;
+}
+
+#yearly {
+  margin-top: 3rem;
+}
+#yearly ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: 1.25rem 2rem;
+}
+#yearly h3 {
+  font-size: 1.0625rem;
+  font-weight: 650;
+}
+#yearly p {
+  font-size: 0.9375rem;
+  color: var(--muted);
+}
+#yearly .edit {
+  margin-top: 1.25rem;
 }
 
 /* Calendar */
