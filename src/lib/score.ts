@@ -1,5 +1,6 @@
 import { addDays, daysBetween } from "./dates.ts";
 import type { Config, Event } from "./schema.ts";
+import { mentions } from "./text.ts";
 
 export type Place = "online" | "local" | "domestic" | "abroad" | null;
 export type Evaluation = {
@@ -11,17 +12,6 @@ export type Evaluation = {
 };
 
 const SHORT_EVENT_DAYS = 7;
-
-/** Matches whole words, so that "AI" doesn't match "Taiwan". */
-function mentions(text: string, terms: string[]): string | undefined {
-  return terms.find((term) => {
-    const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    return new RegExp(
-      `(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`,
-      "iu",
-    ).test(text);
-  });
-}
 
 /** The last day we can act: the deadline, or else when the event starts or ends. */
 export const actBy = (event: Event): string | null =>

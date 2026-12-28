@@ -47,6 +47,10 @@ export const configSchema = z.strictObject({
     min_age: z.number(),
   }),
   sources: z.strictObject({ ctftime: z.boolean(), devpost: z.boolean() }),
+  feeds: z.strictObject({
+    keywords: z.array(z.string()),
+    calendars: z.array(z.strictObject({ name: z.string(), url: httpUrl })),
+  }),
   location: z.strictObject({
     timezone: z.string(),
     local: z.array(z.string()),

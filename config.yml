@@ -11,6 +11,24 @@ sources:
   # Off because Devpost's terms forbid automated access. Get their permission first.
   devpost: false
 
+# Public iCal calendars. Only events that mention one of the keywords are kept.
+# On Luma, use "Add iCal Subscription" on a city or community page to get a URL.
+feeds:
+  keywords:
+    - hackathon
+    - hackathons
+    - datathon
+    - ideathon
+    - buildathon
+    - designathon
+    - CTF
+    - capture the flag
+    - coding competition
+    - programming contest
+  calendars:
+    - name: Luma Manila
+      url: https://api.lu.ma/ics/get?entity=discover&id=discplace-XeAvnK62YmCW54R
+
 location:
   timezone: Asia/Manila
   # Place names that count as nearby, and as elsewhere in the country

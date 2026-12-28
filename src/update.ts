@@ -1,5 +1,6 @@
 import { collectCtftime } from "./collect/ctftime.ts";
 import { collectDevpost } from "./collect/devpost.ts";
+import { collectFeed } from "./collect/feeds.ts";
 import { collectSubmissions } from "./collect/submissions.ts";
 import { checkPages, findSeasonReminders } from "./collect/watchlist.ts";
 import { addDays, toLocalDate } from "./lib/dates.ts";
@@ -48,11 +49,16 @@ const knownIssues = new Set(
   saved.flatMap(({ issue }) => (issue === null ? [] : [issue])),
 );
 const none: Collected[] = [];
-const [devpost, ctftime, submissions, pages] = await Promise.all([
+const [devpost, ctftime, feeds, submissions, pages] = await Promise.all([
   config.sources.devpost ? attempt("Devpost", collectDevpost(), none) : none,
   config.sources.ctftime
     ? attempt("CTFtime", collectCtftime(timezone), none)
     : none,
+  Promise.all(
+    config.feeds.calendars.map((feed) =>
+      attempt(feed.name, collectFeed(feed.url, config), none),
+    ),
+  ).then((lists) => lists.flat()),
   attempt(
     "Submissions",
     collectSubmissions(config, knownIssues, process.env.GITHUB_TOKEN),
@@ -64,12 +70,12 @@ warnings.push(...submissions.warnings, ...pages.warnings);
 
 const events = mergeEvents(
   removeSubmissions(saved, submissions.withdrawn),
-  [...devpost, ...ctftime, ...submissions.events],
+  [...devpost, ...ctftime, ...feeds, ...submissions.events],
   today,
 ).filter((event) => !isStale(event, today, event.id in tracking));
 saveEvents(events);
 console.log(
-  `Devpost ${devpost.length}, CTFtime ${ctftime.length}, submissions ${submissions.events.length}, saved ${events.length}`,
+  `Devpost ${devpost.length}, CTFtime ${ctftime.length}, feeds ${feeds.length}, submissions ${submissions.events.length}, saved ${events.length}`,
 );
 
 const alerts = chooseAlerts({
