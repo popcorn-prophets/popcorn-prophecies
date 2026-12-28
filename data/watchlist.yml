@@ -1,0 +1,43 @@
+# Contests that come back every year. We get a reminder two weeks before the
+# usual registration month, and an alert when the page gains new text.
+#
+# - name: Example Hack
+#   url: https://example.org   # optional
+#   watch: false               # for pages that need a login, such as Facebook
+#   opens: [5]                 # months when registration usually opens
+#   note: Shown in the reminder
+
+- name: AI Fest PH AI Hackathon
+  url: https://aifest.ph/
+  opens: [5]
+  note: In Iloilo. 2026 applications ran May 12 to June 15.
+
+- name: Philippine Junior Data Science Challenge (PJDSC)
+  url: https://www.facebook.com/pjdsc.updssoc/
+  watch: false
+  opens: [8, 9]
+  note: 2025 registration opened around late August.
+
+- name: Hack4Gov
+  opens: [9]
+  note: Competition around October.
+
+- name: Hack Iloilo
+  opens: [9]
+  note: Competition around October.
+
+- name: KomsaiHack
+  opens: [3, 4]
+  note: Competition in April.
+
+- name: TrackTech
+  opens: [11, 12]
+  note: Competition around December or January.
+
+- name: Quantum Computing and Cybersecurity Hackathon (QCSP)
+  opens: [3]
+  note: Starts with a series of lectures. Competition around June.
+
+- name: RELX REPH AI Summit Hackathon
+  opens: [9]
+  note: Competition around October.
