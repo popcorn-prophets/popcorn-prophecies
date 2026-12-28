@@ -1,0 +1,71 @@
+# Field labels are read by src/collect/submissions.ts. Change both together.
+name: Suggest an event
+description: Add a hackathon, CTF, or other contest. For team members.
+title: "Event: "
+labels: [event]
+body:
+  - type: input
+    attributes:
+      label: Title
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Registration deadline
+      description: YYYY-MM-DD, or "unknown"
+      placeholder: "2027-06-15"
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Link
+      description: Blank fields below are filled from this page when possible.
+      placeholder: https://
+  - type: textarea
+    attributes:
+      label: Poster or notes
+      description: Paste or drop an image here if there is no link.
+  - type: dropdown
+    attributes:
+      label: Type
+      options: [Hackathon, CTF, Contest]
+      default: 0
+  - type: input
+    attributes:
+      label: Starts
+      description: YYYY-MM-DD
+  - type: input
+    attributes:
+      label: Ends
+      description: YYYY-MM-DD
+  - type: dropdown
+    attributes:
+      label: Format
+      options: [In-person, Online, Hybrid]
+  - type: input
+    attributes:
+      label: Location
+      placeholder: Iloilo City
+  - type: dropdown
+    attributes:
+      label: Who can join
+      options: [Anyone, College students, High school students, Professionals]
+  - type: input
+    attributes:
+      label: Team size
+      placeholder: 3 to 5
+  - type: input
+    attributes:
+      label: Fee
+      placeholder: Free
+  - type: input
+    attributes:
+      label: Prize
+  - type: dropdown
+    attributes:
+      label: Travel funded
+      options: ["Yes", "No"]
+  - type: input
+    attributes:
+      label: Topics
+      description: Separate with commas
