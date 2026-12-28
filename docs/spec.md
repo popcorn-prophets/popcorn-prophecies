@@ -27,77 +27,51 @@ One failing source must not stop the others. Failures are reported to Discord.
 Most local events recur yearly, and these are the ones we miss. Each entry has a name, a URL, and optionally the months when registration usually opens. The job:
 
 - reminds us to check when the usual window is near
-- alerts when the text of the watched page changes
+- alerts when the watched page gains new text, at most once a week
 
 The list starts with the yearly contests we have joined or missed.
 
 ### Automated sources
 
-| Source        | Access   | Covers                                      |
-| ------------- | -------- | ------------------------------------------- |
-| Devpost       | JSON     | Global online                               |
-| CTFtime       | JSON API | CTFs                                        |
-| Luma          | JSON     | Global and local meetups                    |
-| GDG Community | JSON     | Campus and city chapters                    |
-| Unstop        | JSON     | Mostly India; keep online events open to us |
-| MLH           | HTML     | Student hackathons                          |
+| Source        | Access               | Covers                                                                   |
+| ------------- | -------------------- | ------------------------------------------------------------------------ |
+| Devpost       | JSON, off by default | Global online. Its terms forbid automated access, so it needs permission |
+| CTFtime       | JSON API             | CTFs. For data analysis and mobile apps, not CTFtime clones              |
+| Luma          | JSON                 | Global and local meetups                                                 |
+| GDG Community | JSON                 | Campus and city chapters                                                 |
+| Unstop        | JSON                 | Mostly India; keep online events open to us                              |
+| MLH           | HTML                 | Student hackathons                                                       |
 
 Check each source's terms before adding it. Do not scrape HackathonsPH: its terms forbid it. Subscribe to its weekly email and submit good finds instead. Do not scrape Facebook.
 
 ### Submissions
 
-A GitHub issue form with a link or poster, title, deadline, dates, location, and eligibility. Only the link or poster, title, and deadline are required. If the page has JSON-LD or Open Graph data, it fills blank fields.
+A GitHub issue form. Only the title and deadline are required, and the deadline can be "unknown". If the linked page has JSON-LD event data, it fills blank dates, format, and location.
 
-Only issues from org members and collaborators are processed.
+Only issues from members listed in `config.yml`, org members, and collaborators are processed.
 
 ## Event
 
-`id`, `title`, `url`, `source`, `type`, `registration_deadline`, `start`, `end`, `mode`, `location`, `team_size`, `eligibility`, `fee`, `prize`, `topics`
+Defined in `src/lib/schema.ts`. Missing values stay unknown and never exclude an event.
 
-Missing values stay unknown and are shown as unknown. Unknown never excludes an event.
+An event keeps its first ID, since `data/tracking.yml` refers to it. Values from a teammate win over a source's.
 
-## Config
+## Filtering and scoring
 
-```yaml
-team:
-  school: University of the Philippines Visayas
-  level: undergraduate
-  year: 3
-  min_age: 18
-  core_size: 3 # one-off teammates can fill larger teams
+Settings live in `config.yml`. An event is excluded only when a known fact rules it out:
 
-location:
-  base: Iloilo
-  timezone: Asia/Manila
-  travel: penalize # allow | penalize | exclude
+- its deadline has passed
+- its audience or minimum age leaves us out
+- it lasts 7 days or less and overlaps an exam week
+- it needs travel and `travel` is `exclude`
 
-unavailable: # exam weeks; events that overlap are excluded
-  # - { name: Finals, start: 2027-05-24, end: 2027-05-30 }
-
-topics:
-  prefer: []
-  avoid: []
-
-scoring:
-  local: 30
-  online: 20
-  preferred_topic: 20
-  has_prize: 10
-  travel: -20
-  travel_funded: 20
-  avoided_topic: -30
-  alert_threshold: 40
-
-reminders_days: [7, 1]
-```
-
-Travel lowers the score rather than excluding an event, since a strong one can still be worth it.
+Everything else gets points for location, topics, prizes, funded travel, and being suggested by a teammate. A local event reaches the alert threshold on its own. Travel only lowers the score, since a strong event can still be worth it.
 
 ## Site
 
 - List and calendar, with filters for type, mode, location, and status
 - Reason for each score, and a toggle to show excluded events
-- Subscribable `.ics` feed of deadlines and event dates
+- Subscribable `.ics` feed of strong matches and events with a status
 
 ## Status
 
@@ -106,15 +80,15 @@ Travel lowers the score rather than excluding an event, since a strong one can s
 ## Discord
 
 - **Immediately:** new events at or above the threshold, and watchlist changes
-- **Weekly:** everything else that is new
+- **Mondays:** everything else that is new
 - **Before deadlines:** reminders for interested events and those above the threshold
 
 Sent alerts are recorded so none repeats.
 
 ## Milestones
 
-1. **Alerts:** config, watchlist, submission form, Devpost, CTFtime, Discord
-2. **Site:** list, filters, calendar feed, status
+1. **Alerts (done):** config, watchlist, submission form, Devpost, CTFtime, Discord
+2. **Site (done):** list, filters, calendar feed, status
 3. **Coverage:** Luma, GDG, Unstop, MLH
 4. **Results:** export to `_data/events.yml` on the team site
 
