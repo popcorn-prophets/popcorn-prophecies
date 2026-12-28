@@ -1,0 +1,85 @@
+name: Update
+
+on:
+  schedule:
+    - cron: "0 23 * * *" # 7:00 AM in Manila
+  workflow_dispatch:
+  issues:
+    types: [opened, edited, closed, reopened, labeled]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    # Anyone can open an issue here, so ignore those not labeled as events.
+    # The update itself checks that the author is on the team.
+    if: >-
+      github.event_name != 'issues' ||
+      contains(github.event.issue.labels.*.name, 'event')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # saves the collected data
+      issues: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main # not the commit that queued this run, which may be behind
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+
+      # Pushes, such as status changes, only rebuild the site.
+      - name: Collect events and send alerts
+        id: update
+        if: github.event_name != 'push'
+        continue-on-error: true
+        run: npm run update
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+      - name: Save data
+        if: github.event_name != 'push'
+        run: |
+          git add data/events.json data/state.json
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(data): update events"
+          git pull --rebase
+          git push
+
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+      - name: Report a failed update
+        if: steps.update.outcome == 'failure'
+        run: |
+          echo "::error::The update failed. See the collect step."
+          exit 1
+
+  deploy:
+    needs: update
+    # A failed alert shouldn't keep new events off the site.
+    if: ${{ !cancelled() && needs.update.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v5
+        id: deploy
