@@ -33,14 +33,14 @@ The list starts with the yearly contests we have joined or missed.
 
 ### Automated sources
 
-| Source | Access | Covers |
-|---|---|---|
-| Devpost | JSON | Global online |
-| CTFtime | JSON API | CTFs |
-| Luma | JSON | Global and local meetups |
-| GDG Community | JSON | Campus and city chapters |
-| Unstop | JSON | Mostly India; keep online events open to us |
-| MLH | HTML | Student hackathons |
+| Source        | Access   | Covers                                      |
+| ------------- | -------- | ------------------------------------------- |
+| Devpost       | JSON     | Global online                               |
+| CTFtime       | JSON API | CTFs                                        |
+| Luma          | JSON     | Global and local meetups                    |
+| GDG Community | JSON     | Campus and city chapters                    |
+| Unstop        | JSON     | Mostly India; keep online events open to us |
+| MLH           | HTML     | Student hackathons                          |
 
 Check each source's terms before adding it. Do not scrape HackathonsPH: its terms forbid it. Subscribe to its weekly email and submit good finds instead. Do not scrape Facebook.
 
