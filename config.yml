@@ -6,6 +6,11 @@ team:
   audiences: [anyone, college]
   min_age: 18 # age of our youngest member
 
+sources:
+  ctftime: true
+  # Off because Devpost's terms forbid automated access. Get their permission first.
+  devpost: false
+
 location:
   timezone: Asia/Manila
   # Place names that count as nearby, and as elsewhere in the country

@@ -46,6 +46,7 @@ export const configSchema = z.strictObject({
     audiences: z.array(z.enum(AUDIENCES)).min(1),
     min_age: z.number(),
   }),
+  sources: z.strictObject({ ctftime: z.boolean(), devpost: z.boolean() }),
   location: z.strictObject({
     timezone: z.string(),
     local: z.array(z.string()),
