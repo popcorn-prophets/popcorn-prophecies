@@ -33,16 +33,20 @@ The list starts with the yearly contests we have joined or missed.
 
 ### Automated sources
 
-| Source        | Access               | Covers                                                                   |
-| ------------- | -------------------- | ------------------------------------------------------------------------ |
-| Devpost       | JSON, off by default | Global online. Its terms forbid automated access, so it needs permission |
-| CTFtime       | JSON API             | CTFs. For data analysis and mobile apps, not CTFtime clones              |
-| Luma          | JSON                 | Global and local meetups                                                 |
-| GDG Community | JSON                 | Campus and city chapters                                                 |
-| Unstop        | JSON                 | Mostly India; keep online events open to us                              |
-| MLH           | HTML                 | Student hackathons                                                       |
+Turned on and off in `config.yml`.
 
-Check each source's terms before adding it. Do not scrape HackathonsPH: its terms forbid it. Subscribe to its weekly email and submit good finds instead. Do not scrape Facebook.
+| Source        | Status                          | Why                                                                  |
+| ------------- | ------------------------------- | -------------------------------------------------------------------- |
+| CTFtime       | On                              | Public API, for data analysis and mobile apps but not CTFtime clones |
+| iCal feeds    | On, with Luma's Manila calendar | Luma offers these feeds officially. Any public calendar can be added |
+| Devpost       | Built, off                      | Terms forbid automated access. Needs permission                      |
+| MLH           | Not used                        | Terms allow personal use only, without republishing                  |
+| GDG Community | Not used                        | robots.txt blocks its API                                            |
+| Unstop        | Not used                        | Mostly India, and its terms still need reading                       |
+| HackathonsPH  | Not used                        | Terms forbid scraping. Subscribe to its weekly email instead         |
+| Facebook      | Not used                        | Needs a login                                                        |
+
+Feed events are kept only if they mention a keyword from `config.yml`. Check a source's terms and robots.txt before adding it.
 
 ### Submissions
 
@@ -69,7 +73,9 @@ Everything else gets points for location, topics, prizes, funded travel, and bei
 
 ## Site
 
-- List and calendar, with filters for type, mode, location, and status
+- Strong matches and followed events first, then everything else by date
+- List and calendar, with filters for type, format, location, and status
+- Yearly events from the watchlist
 - Reason for each score, and a toggle to show excluded events
 - Subscribable `.ics` feed of strong matches and events with a status
 
@@ -89,7 +95,7 @@ Sent alerts are recorded so none repeats.
 
 1. **Alerts (done):** config, watchlist, submission form, Devpost, CTFtime, Discord
 2. **Site (done):** list, filters, calendar feed, status
-3. **Coverage:** Luma, GDG, Unstop, MLH
+3. **Coverage:** more iCal feeds, and Devpost if permitted
 4. **Results:** export to `_data/events.yml` on the team site
 
 ## Not included

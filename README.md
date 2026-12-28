@@ -9,6 +9,7 @@ A daily job collects events, scores them for our team, posts the good ones to Di
 - **Suggest an event:** open an [event issue](https://github.com/popcorn-prophets/popcorn-prophecies/issues/new?template=event.yml). Close it as "not planned" to withdraw it.
 - **Set a status:** add the event's ID to `data/tracking.yml`. Interested events get deadline reminders.
 - **Follow a yearly event:** add it to `data/watchlist.yml`.
+- **Add a calendar to check:** add its iCal URL under `feeds` in `config.yml`.
 - **Change scores, exam weeks, topics, or members:** edit `config.yml`.
 
 `data/events.json` and `data/state.json` are written by the job. Don't edit them.
