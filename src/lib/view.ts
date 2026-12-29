@@ -1,5 +1,6 @@
 import { daysBetween, toLocalDate } from "./dates.ts";
 import { describePlace, describeWhen } from "./format.ts";
+import { toEntries, toGoogleUrl } from "./ics.ts";
 import { actBy, evaluate } from "./score.ts";
 import {
   loadConfig,
@@ -13,6 +14,7 @@ export function loadView() {
   const config = loadConfig();
   const tracking = loadTracking();
   const today = toLocalDate(new Date(), config.location.timezone);
+  const host = new URL(config.site.url).hostname;
   const items = loadEvents()
     .map((event) => {
       const result = evaluate(event, config, today);
@@ -25,6 +27,7 @@ export function loadView() {
         result,
         status,
         date,
+        entries: toEntries(event, host),
         /** A strong match, or one we follow. */
         picked:
           followed ||
@@ -58,7 +61,7 @@ const TYPES = { hackathon: "Hackathon", ctf: "CTF", contest: "Contest" };
 
 /** What the browser needs to show an event. */
 export function toCard(item: ViewItem, today: string) {
-  const { event, result, status, date, picked, hidden } = item;
+  const { event, result, status, date, entries, picked, hidden } = item;
   const left = date ? daysBetween(today, date) : null;
   return {
     id: event.id,
@@ -86,6 +89,7 @@ export function toCard(item: ViewItem, today: string) {
     fee: event.fee,
     topics: event.topics,
     issue: event.issue,
+    googleUrls: entries.map(toGoogleUrl),
     search: [event.title, event.location, ...event.topics]
       .join(" ")
       .toLowerCase(),

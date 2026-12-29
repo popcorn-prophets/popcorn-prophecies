@@ -1,35 +1,13 @@
 import type { APIRoute } from "astro";
-import { toCalendar, type Entry } from "../lib/ics.ts";
-import { loadView, type ViewItem } from "../lib/view.ts";
-
-/** Lists the deadline, and the event itself unless it's just the entry period. */
-function toEntries({ event }: ViewItem, host: string): Entry[] {
-  const { id, title, url, deadline, start } = event;
-  const end = event.end ?? start;
-  const entries: Entry[] = [];
-  if (deadline) {
-    entries.push({
-      uid: `${id}-deadline@${host}`,
-      title: `Deadline: ${title}`,
-      start: deadline,
-      end: deadline,
-      url,
-    });
-  }
-  if (start && end && start <= end && !(deadline && deadline > start)) {
-    entries.push({ uid: `${id}@${host}`, title, start, end, url });
-  }
-  return entries;
-}
+import { toCalendar } from "../lib/ics.ts";
+import { loadView } from "../lib/view.ts";
 
 export const GET: APIRoute = () => {
-  const { config, items } = loadView();
-  const host = new URL(config.site.url).hostname;
-  const wanted = items.filter(({ picked }) => picked);
+  const wanted = loadView().items.filter(({ picked }) => picked);
   return new Response(
     toCalendar(
       "Popcorn Prophecies",
-      wanted.flatMap((item) => toEntries(item, host)),
+      wanted.flatMap(({ entries }) => entries),
       new Date(),
     ),
     { headers: { "Content-Type": "text/calendar; charset=utf-8" } },

@@ -1,4 +1,5 @@
 import { addDays } from "./dates.ts";
+import type { Event } from "./schema.ts";
 
 export type Entry = {
   uid: string;
@@ -8,6 +9,40 @@ export type Entry = {
   end: string;
   url: string;
 };
+
+const compact = (date: string) => date.replaceAll("-", "");
+
+/** Lists the deadline, and the event itself unless it's just the entry period. */
+export function toEntries(event: Event, host: string): Entry[] {
+  const { id, title, url, deadline, start } = event;
+  const end = event.end ?? start;
+  const entries: Entry[] = [];
+  if (deadline) {
+    entries.push({
+      uid: `${id}-deadline@${host}`,
+      title: `Deadline: ${title}`,
+      start: deadline,
+      end: deadline,
+      url,
+    });
+  }
+  if (start && end && start <= end && !(deadline && deadline > start)) {
+    entries.push({ uid: `${id}@${host}`, title, start, end, url });
+  }
+  return entries;
+}
+
+/** A link that opens Google Calendar with the entry filled in. */
+export function toGoogleUrl({ title, start, end, url }: Entry): string {
+  const params = new URLSearchParams({
+    action: "TEMPLATE",
+    text: title,
+    // The end date is exclusive.
+    dates: `${compact(start)}/${compact(addDays(end, 1))}`,
+    details: url,
+  });
+  return `https://calendar.google.com/calendar/render?${params}`;
+}
 
 const escapeText = (text: string) =>
   text.replace(/[\\;,]/g, "\\$&").replace(/\r?\n/g, "\\n");
@@ -27,7 +62,6 @@ function fold(line: string): string {
 }
 
 export function toCalendar(name: string, entries: Entry[], now: Date): string {
-  const compact = (date: string) => date.replaceAll("-", "");
   const stamp = now.toISOString().replace(/[-:]|\.\d{3}/g, "");
   return [
     "BEGIN:VCALENDAR",

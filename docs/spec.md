@@ -77,7 +77,8 @@ Everything else gets points for location, topics, prizes, funded travel, and bei
 - List and calendar, with filters for type, format, location, and status
 - Yearly events from the watchlist
 - Reason for each score, and a toggle to show excluded events
-- Subscribable `.ics` feed of strong matches and events with a status
+- Subscribable `.ics` feed of strong matches and events with a status, with subscribe buttons
+- Buttons to add a single event to a calendar
 
 ## Status
 

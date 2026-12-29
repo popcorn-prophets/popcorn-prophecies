@@ -22,6 +22,7 @@ const card = toCard(
     result: evaluate(event, makeConfig(), TODAY),
     status: null,
     date: event.deadline,
+    entries: [],
     picked: true,
     hidden: false,
   },

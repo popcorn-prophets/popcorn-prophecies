@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { toCalendar } from "../src/lib/ics.ts";
+import { toCalendar, toGoogleUrl } from "../src/lib/ics.ts";
 
 test("writes a valid all-day event", () => {
   const calendar = toCalendar(
@@ -22,4 +22,19 @@ test("writes a valid all-day event", () => {
   const lines = calendar.split("\r\n");
   expect(Math.max(...lines.map((line) => Buffer.byteLength(line)))).toBe(75);
   expect(lines.join("\n").replaceAll("\n ", "")).toContain("ñ".repeat(80));
+});
+
+test("links to a filled-in Google Calendar event", () => {
+  const url = new URL(
+    toGoogleUrl({
+      uid: "issue-1@example.org",
+      title: "Hack & Win",
+      start: "2027-12-30",
+      end: "2027-12-31",
+      url: "https://example.org/",
+    }),
+  );
+  expect(url.searchParams.get("text")).toBe("Hack & Win");
+  expect(url.searchParams.get("dates")).toBe("20271230/20280101");
+  expect(url.searchParams.get("details")).toBe("https://example.org/");
 });

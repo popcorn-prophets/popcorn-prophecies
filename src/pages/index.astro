@@ -1,5 +1,6 @@
 ---
 import { EventBrowser } from "@/components/event-browser";
+import { SubscribeButton } from "@/components/subscribe-button";
 import { buttonVariants } from "@/components/ui/button";
 import { YearlyEvents } from "@/components/yearly-events";
 import { loadView, toCard } from "@/lib/view";
@@ -40,12 +41,10 @@ const statuses = [
           </p>
         </div>
         <nav aria-label="Main" class="flex flex-wrap items-center gap-1">
-          <a
-            class={buttonVariants({ variant: "ghost", size: "lg" })}
-            href={`${base}calendar.ics`}
-          >
-            Calendar feed
-          </a>
+          <SubscribeButton
+            client:load
+            url={new URL(`${base}calendar.ics`, Astro.site).href}
+          />
           <a
             class={buttonVariants({ variant: "ghost", size: "lg" })}
             href={repo}
