@@ -36,4 +36,6 @@ npm run check   # types
 npm run format
 ```
 
+The interface uses [shadcn/ui](https://ui.shadcn.com). Add components with `npx shadcn@latest add <name>`.
+
 See the [spec](docs/spec.md) for how it works.

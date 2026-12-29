@@ -3,3 +3,4 @@ dist/
 package-lock.json
 data/events.json
 data/state.json
+src/components/ui/

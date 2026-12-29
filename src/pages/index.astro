@@ -1,63 +1,17 @@
 ---
-import "@fontsource-variable/bricolage-grotesque";
-import EventItem from "../components/EventItem.astro";
-import { loadView } from "../lib/view.ts";
-import "../styles/site.css";
+import { EventBrowser } from "@/components/event-browser";
+import { buttonVariants } from "@/components/ui/button";
+import { YearlyEvents } from "@/components/yearly-events";
+import { loadView, toCard } from "@/lib/view";
+import "@/styles/global.css";
 
 const { config, today, items, yearly } = loadView();
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const repo = `https://github.com/${config.site.repo}`;
-const suggest = `${repo}/issues/new?template=event.yml`;
+const suggestUrl = `${repo}/issues/new?template=event.yml`;
 const statuses = [
   ...new Set(["interested", ...items.flatMap(({ status }) => status ?? [])]),
 ].sort();
-const monthName = (month: number) =>
-  new Date(Date.UTC(2000, month - 1)).toLocaleDateString("en-US", {
-    month: "long",
-    timeZone: "UTC",
-  });
-const picks = items.filter(({ picked }) => picked);
-const rest = items.filter(({ picked }) => !picked);
-
-const filters = [
-  {
-    name: "type",
-    label: "Type",
-    options: { hackathon: "Hackathon", ctf: "CTF", contest: "Contest" },
-  },
-  {
-    name: "mode",
-    label: "Format",
-    options: { online: "Online", "in-person": "In-person", hybrid: "Hybrid" },
-  },
-  {
-    name: "place",
-    label: "Location",
-    options: {
-      local: "Nearby",
-      online: "Online",
-      domestic: "In the country",
-      abroad: "Abroad",
-      unknown: "Unknown",
-    },
-  },
-  {
-    name: "status",
-    label: "Status",
-    options: {
-      none: "Not set",
-      ...Object.fromEntries(statuses.map((status) => [status, status])),
-    },
-  },
-];
-/** Shortcuts that set one of the filters above. */
-const chips = [
-  ["place", "local", "Nearby"],
-  ["place", "online", "Online"],
-  ["type", "ctf", "CTFs"],
-  ["type", "hackathon", "Hackathons"],
-  ["status", "interested", "Interested"],
-];
 ---
 
 <!doctype html>
@@ -74,162 +28,50 @@ const chips = [
     <link rel="alternate" type="text/calendar" href={`${base}calendar.ics`} />
   </head>
   <body>
-    <header>
-      <div class="wrap">
-        <img src={`${base}logo.svg`} alt="" width="56" height="56" />
-        <div class="name">
-          <h1>Popcorn Prophecies</h1>
-          <p>Hackathons, CTFs, and contests worth joining</p>
+    <header class="border-b">
+      <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 sm:px-6">
+        <img src={`${base}logo.svg`} alt="" width="36" height="36" />
+        <div class="mr-auto">
+          <h1 class="text-lg leading-tight font-semibold">
+            Popcorn Prophecies
+          </h1>
+          <p class="text-sm text-muted-foreground max-sm:hidden">
+            Hackathons, CTFs, and contests worth joining
+          </p>
         </div>
-        <nav aria-label="Main">
-          <a href={`${base}calendar.ics`}>Calendar feed</a>
-          <a href={repo}>GitHub</a>
-          <a class="button" href={suggest}>
+        <nav aria-label="Main" class="flex flex-wrap items-center gap-1">
+          <a
+            class={buttonVariants({ variant: "ghost", size: "lg" })}
+            href={`${base}calendar.ics`}
+          >
+            Calendar feed
+          </a>
+          <a
+            class={buttonVariants({ variant: "ghost", size: "lg" })}
+            href={repo}
+          >
+            GitHub
+          </a>
+          <a class={buttonVariants({ size: "lg" })} href={suggestUrl}>
             Suggest an event
           </a>
         </nav>
       </div>
     </header>
-
-    <main class="wrap">
-      <form id="filters" role="search">
-        <input
-          type="search"
-          name="q"
-          aria-label="Search events"
-          placeholder="Search events"
-          autocomplete="off"
+    <main class="mx-auto max-w-6xl px-4 pt-6 pb-20 sm:px-6">
+      <EventBrowser
+        client:load
+        events={items.map((item) => toCard(item, today))}
+        statuses={statuses}
+        today={today}
+        repo={repo}
+        suggestUrl={suggestUrl}
+      >
+        <YearlyEvents
+          events={yearly}
+          editUrl={`${repo}/edit/main/data/watchlist.yml`}
         />
-        <div class="chips">
-          {chips.map(([name, value, label]) => (
-            <button
-              type="button"
-              class="chip"
-              data-name={name}
-              data-value={value}
-              aria-pressed="false"
-            >
-              {label}
-            </button>
-          ))}
-          <details id="more">
-            <summary class="chip">More filters</summary>
-            <div class="panel">
-              {filters.map(({ name, label, options }) => (
-                <label>
-                  {label}
-                  <select name={name}>
-                    <option value="">All</option>
-                    {Object.entries(options).map(([value, text]) => (
-                      <option value={value}>{text}</option>
-                    ))}
-                  </select>
-                </label>
-              ))}
-              <label class="check">
-                <input type="checkbox" name="excluded" value="1" />
-                Show events we can't join
-              </label>
-            </div>
-          </details>
-        </div>
-        <fieldset class="views">
-          <legend class="sr-only">View</legend>
-          <label>
-            <input type="radio" name="view" value="" checked />
-            <span>List</span>
-          </label>
-          <label>
-            <input type="radio" name="view" value="calendar" />
-            <span>Calendar</span>
-          </label>
-        </fieldset>
-      </form>
-
-      <p class="summary">
-        <span id="count" role="status">
-          {items.filter(({ hidden }) => !hidden).length} events
-        </span>
-        <button type="button" id="clear" class="link" hidden>
-          Clear filters
-        </button>
-      </p>
-
-      <div id="list" data-today={today}>
-        <section id="picks">
-          <h2>Top picks</h2>
-          <ul class="tickets">
-            {picks.map((item) => (
-              <EventItem item={item} today={today} repo={repo} />
-            ))}
-          </ul>
-          <p
-            id="no-picks"
-            class="empty"
-            hidden={picks.some(({ hidden }) => !hidden)}
-          >
-            No strong matches right now. If you've heard of one,{" "}
-            <a href={suggest}>suggest it</a>.
-          </p>
-        </section>
-        <section id="yearly">
-          <h2>Back every year</h2>
-          <ul>
-            {yearly.map(({ name, url, opens, note }) => (
-              <li>
-                <h3>{url ? <a href={url}>{name}</a> : name}</h3>
-                <p>
-                  {opens.length
-                    ? `Registration usually opens in ${opens.map(monthName).join(" or ")}`
-                    : "Registration month unknown"}
-                </p>
-                {note && <p>{note}</p>}
-              </li>
-            ))}
-          </ul>
-          <p class="edit">
-            <a href={`${repo}/edit/main/data/watchlist.yml`}>Edit this list</a>
-          </p>
-        </section>
-        <section id="rest">
-          <h2>More events</h2>
-          <ul class="rows">
-            {rest.map((item) => (
-              <EventItem item={item} today={today} repo={repo} />
-            ))}
-          </ul>
-        </section>
-        <p id="no-results" class="empty" hidden>
-          No events match these filters.
-        </p>
-      </div>
-
-      <section id="calendar" aria-labelledby="month" hidden>
-        <div class="month">
-          <h2 id="month" aria-live="polite"></h2>
-          <button type="button" id="previous" aria-label="Previous month">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="m15 5-7 7 7 7"></path>
-            </svg>
-          </button>
-          <button type="button" id="next" aria-label="Next month">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="m9 5 7 7-7 7"></path>
-            </svg>
-          </button>
-        </div>
-        <p class="hint">
-          Each event is on its deadline, or its start date if there is none.
-        </p>
-        <ol id="days"></ol>
-        <p id="no-days" class="empty" hidden>
-          No events this month.
-        </p>
-      </section>
+      </EventBrowser>
     </main>
   </body>
 </html>
-
-<script>
-  import "../scripts/events.ts";
-</script>

@@ -8,7 +8,7 @@ Finds hackathons, CTFs, and similar contests worth joining, and tells the team i
 
 - Team tool first. Everything team-specific lives in `config.yml`, so another team can fork and edit it.
 - Static site, scheduled GitHub Actions job, and Discord webhook. No server, database, accounts, or LLM.
-- TypeScript throughout, Astro for the site, Zod to validate config and data.
+- TypeScript throughout. Astro builds the site, with React and shadcn/ui for the interface. Zod validates config and data.
 - Repo, events, and statuses are public. The webhook URL is an Actions secret.
 
 ## Flow

@@ -1,6 +1,14 @@
 {
   "extends": "astro/tsconfigs/strict",
-  "compilerOptions": { "types": ["node"], "noUncheckedIndexedAccess": true },
+  "compilerOptions": {
+    "types": ["node"],
+    "noUncheckedIndexedAccess": true,
+    "jsx": "react-jsx",
+    "jsxImportSource": "react",
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
   "include": [".astro/types.d.ts", "src", "test"],
   "exclude": ["dist"]
 }

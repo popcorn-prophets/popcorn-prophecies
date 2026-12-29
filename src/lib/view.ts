@@ -1,4 +1,5 @@
-import { toLocalDate } from "./dates.ts";
+import { daysBetween, toLocalDate } from "./dates.ts";
+import { describePlace, describeWhen } from "./format.ts";
 import { actBy, evaluate } from "./score.ts";
 import {
   loadConfig,
@@ -52,3 +53,43 @@ export function loadView() {
   return { config, today, items, yearly };
 }
 export type ViewItem = ReturnType<typeof loadView>["items"][number];
+
+const TYPES = { hackathon: "Hackathon", ctf: "CTF", contest: "Contest" };
+
+/** What the browser needs to show an event. */
+export function toCard(item: ViewItem, today: string) {
+  const { event, result, status, date, picked, hidden } = item;
+  const left = date ? daysBetween(today, date) : null;
+  return {
+    id: event.id,
+    title: event.title,
+    url: event.url,
+    date,
+    dateLabel: event.deadline ? "Deadline" : event.start ? "Starts" : "Ends",
+    when: describeWhen(event, today),
+    soon: left !== null && left >= 0 && left <= 7,
+    type: event.type as string,
+    typeLabel: TYPES[event.type],
+    mode: event.mode ?? "",
+    place: result.place ?? "unknown",
+    placeLabel: describePlace(event),
+    status: status ?? "none",
+    // CTFtime only tells us that prizes exist.
+    prize: event.prize === "See event page" ? "Has prizes" : event.prize,
+    picked,
+    hidden,
+    excluded: result.excluded,
+    score: result.score,
+    reasons: result.reasons,
+    audience: event.audience?.replace("_", " ") ?? event.eligibility,
+    teamSize: event.team_size,
+    fee: event.fee,
+    topics: event.topics,
+    issue: event.issue,
+    search: [event.title, event.location, ...event.topics]
+      .join(" ")
+      .toLowerCase(),
+  };
+}
+export type EventCard = ReturnType<typeof toCard>;
+export type YearlyEvent = ReturnType<typeof loadView>["yearly"][number];
